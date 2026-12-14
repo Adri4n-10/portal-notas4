@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Registro de notas</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;font-family:Poppins,sans-serif}
+body{background:#c3c5e8;color:#1f1f33;min-height:100vh}
+[hidden]{display:none!important}
+button,input,select{font:inherit}
+button{cursor:pointer;border:0;border-radius:8px;padding:10px 16px;background:#6a35ff;color:#fff}
+
+#login{min-height:100vh;display:grid;place-items:center;padding:16px;background:linear-gradient(#0083e6,#004f94)}
+.caja{display:flex;flex-wrap:wrap;width:min(820px,100%);background:#fff;border-radius:18px;overflow:hidden}
+.hola{flex:1 1 320px;padding:70px 45px;color:#fff;background:
+ radial-gradient(circle at 75% 92%,#0a8cf5 0 70px,#00498a 130px,transparent 131px),
+ radial-gradient(circle at 0 100%,#0a8cf5,#005aa8 120px,transparent 121px),#0067bd}
+.hola h1{font-size:2rem;margin-bottom:10px}
+form{flex:1 1 300px;padding:45px 40px;display:grid;gap:14px}
+form input{width:100%;padding:13px;border:0;border-radius:8px;background:#eee}
+form button{background:#06427c}
+#error{color:#c0182b;font-size:.85rem;min-height:1.3em}
+
+#app{display:flex;max-width:1250px;margin:auto;padding:16px}
+nav{width:110px;flex:none;background:#6a35ff;border-radius:16px 0 0 16px;padding:24px 0;display:flex;flex-direction:column;gap:8px}
+nav a,nav button{color:#fff;text-decoration:none;text-align:center;padding:12px 4px;font-size:.85rem;background:none}
+nav a:hover{background:#fff;color:#6a35ff}
+main{flex:1;min-width:0;background:#fff;border-radius:0 16px 16px 0;padding:22px;display:grid;gap:20px;align-content:start}
+.barra{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end;align-items:center}
+.barra select{padding:9px;border-radius:8px;border:1px solid #ccc}
+.amarillo{background:#ffc729;border-radius:14px;padding:24px;line-height:1.7}
+.amarillo h1{font-size:1.9rem}
+.amarillo h2{font-size:1.2rem;font-weight:500}
+.cifras{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px}
+.cifras div{border:1px solid #e3e3ef;border-radius:12px;padding:14px}
+.cifras b{display:block;font-size:2rem}
+.scroll{overflow-x:auto;border-radius:12px;background:#111b33}
+table{border-collapse:collapse;color:#fff;font-size:.78rem;text-align:center}
+td,th{border:1px solid #56607d;padding:10px;vertical-align:middle}
+td{min-width:135px}
+th{position:sticky;left:0;background:#111b33;min-width:115px;z-index:1}
+.cap{background:#33280a}
+td.prom{min-width:65px;font-weight:700;font-size:1rem}
+td input{width:62px;padding:8px;text-align:center;border-radius:8px;border:1px solid #56607d;background:#222b45;color:#fff}
+[contenteditable=true]{outline:2px dashed #ff4fd8;outline-offset:2px}
+.grafico{position:relative;height:240px;display:flex;gap:10px;align-items:flex-end;border-bottom:2px solid #999;margin:25px 0}
+.col{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;font-size:.8rem}
+.col i{width:70%;background:#3f93e8;border-radius:6px 6px 0 0}
+.col span{position:absolute;bottom:-24px}
+.media{position:absolute;left:0;right:0;border-top:2px dashed #ff9500}
+.bloque{border:2px solid #dcdcf0;border-radius:14px;padding:14px;min-width:0}
+.titulo{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.titulo h3{font-size:1.05rem}
+.titulo button:disabled{background:#1f9d62;cursor:default}
+.tabla-caja{margin-top:12px}
+.final{background:#3a2d63;min-width:110px}
+[contenteditable=true]:empty{display:inline-block;min-width:80px;min-height:1.4em}
+.cifras .oro{background:linear-gradient(135deg,#fff1a8,#ffc61a 55%,#e0a100);border:2px solid #b98500;color:#3d2b00;font-weight:700;text-align:center;box-shadow:0 12px 26px rgba(150,105,0,.5)}
+@media(max-width:700px){#app{display:block;padding:8px}nav{width:auto;flex-direction:row;justify-content:space-around;border-radius:16px 16px 0 0;padding:4px}main{border-radius:0 0 16px 16px;padding:12px}th{min-width:90px}}
+</style>
+</head>
+<body>
+
+<section id="login">
+  <div class="caja">
+    <div class="hola"><h1>Bienvenidos</h1><p>Colegio Mixto Huaycan<br>Registro virtual de notas</p></div>
+    <form id="formulario">
+      <h2>Iniciar sesión</h2>
+      <input id="usuario" placeholder="Usuario" autocomplete="username" required>
+      <input id="clave" type="password" placeholder="Contraseña" autocomplete="current-password" required>
+      <label><input type="checkbox" style="width:auto" onchange="clave.type=this.checked?'text':'password'"> Mostrar contraseña</label>
+      <button>Ingresar</button>
+      <p id="error"></p>
+    </form>
+  </div>
+</section>
+
+<div id="app" hidden>
+  <nav><a href="#inicio">🏠<br>Inicio</a><a href="#tabla">📋<br>Notas</a><a href="#graf">📊<br>Gráfico</a><button id="salir">🚪<br>Salir</button></nav>
+  <main id="main"></main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+// ▼▼▼ SOLO CAMBIA ESTAS DOS LÍNEAS ▼▼▼
+const SUPABASE_URL = 'https://hmmxbuaepjqmgrnvpqhf.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_qtmB2jVwt7aGD4OV_ofYxw_p44celb5';
+// ▲▲▲ La clave "secret" o "service_role" NUNCA va aquí ▲▲▲
+
+const AULA = 1;   // número de este portal: 1, 2, 3...
+const DOMINIO = '@nsl.edu';
+const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {auth:{storage:sessionStorage}});
+const S = [1,2,3,4,5,6,7];
+
+const AREAS = {
+  c:{p:'',   corto:'Especialidad',   sub:'Niveles de logro EPT-Especialidad Computación'},
+  e:{p:'e_', corto:'Emprendimiento', sub:'Niveles de logro EPT-Emprendimiento'}
+};
+const BASE = {
+  colegio:'Colegio Mixto Huaycan', saludo:'Bienvenid@:',
+  competencia:'Evaluación de competencia: 3. Resuelve problemas de forma, movimiento y localización',
+  tema:'Pirámides y Cilindros. Áreas laterales, totales y volúmenes.',
+  proposito:'Desarrollar el pensamiento espacial y cálculos de sólidos geométricos.'
+};
+// Computación conserva las claves de antes; Emprendimiento usa el prefijo e_
+Object.values(AREAS).forEach(({p,sub}) => {
+  Object.assign(BASE, {[p+'sub']:sub, [p+'sesiones']:'Sesiones de aprendizaje', [p+'logros']:'Logros de aprendizaje', [p+'x1']:'', [p+'x2']:''});
+  S.forEach(i => Object.assign(BASE, {
+    [p+'t'+i]:'Sesión de aprendizaje '+i,
+    [p+'c'+i]:'Escribe aquí la capacidad o desempeño de esta sesión.',
+    [p+'n'+i]:'Nota: describe el logro de aprendizaje.',
+    [p+'k'+i]:'Tarea: describe el producto o actividad.'
+  }));
+});
+let aula = AULA;
+let vista = null;   // tabla abierta: 'c', 'e' o ninguna
+
+let yo, alumnos=[], actual, reg, general={}, editando=false;
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#'+c.charCodeAt(0)+';');
+const T = k => reg.textos[k] ?? general[k] ?? BASE[k];
+const tx = (k, tag='span') => `<${tag} data-k="${k}" contenteditable="${editando}">${esc(T(k))}</${tag}>`;
+const num = v => v === '' || v == null ? null : Number(v);
+const media = a => { const v=a.filter(x=>x!==null); return v.length ? v.reduce((s,x)=>s+x,0)/v.length : null; };
+const ver = x => x === null ? '–' : +x.toFixed(1);
+
+$('formulario').onsubmit = async e => {
+  e.preventDefault(); $('error').textContent='';
+  const u = $('usuario').value.trim().toLowerCase();
+  const {error} = await db.auth.signInWithPassword({email: u.includes('@') ? u : u+DOMINIO, password: $('clave').value});
+  if (error) $('error').textContent = 'No se pudo ingresar. Revisa tu usuario y contraseña.';
+  else iniciar();
+};
+$('salir').onclick = async () => { await db.auth.signOut(); location.reload(); };
+
+async function iniciar(){
+  const {data:{session}} = await db.auth.getSession();
+  if (!session) return;
+  const p = await db.from('perfiles').select('*').order('usuario');
+  if (p.error) return $('error').textContent = 'Error al cargar los datos: ' + p.error.message;
+  const mio = p.data.find(x => x.id === session.user.id);
+  aula = mio && mio.rol !== 'admin' ? mio.aula : AULA;
+  const g = await db.from('plantilla').select('textos').eq('id',aula).single();
+  if (g.error) return $('error').textContent = 'Error al cargar los datos: ' + g.error.message;
+  general = g.data.textos;
+  yo = p.data.find(x => x.id === session.user.id);
+  alumnos = p.data.filter(x => x.rol !== 'admin' && x.aula === AULA);
+  if (!yo) return $('error').textContent = 'Este usuario no tiene perfil.';
+  $('login').hidden = true; $('app').hidden = false;
+  if (yo.rol === 'admin' && !alumnos.length) { $('main').textContent = 'Aún no hay alumnos creados.'; return; }
+  abrir(yo.rol === 'admin' ? alumnos[0].id : yo.id);
+}
+
+async function abrir(id){
+  const {data, error} = await db.from('registros').select('*').eq('id',id).single();
+  if (error) return alert('No se pudo cargar: ' + error.message);
+  reg = data; actual = id === yo.id ? yo : alumnos.find(a => a.id === id);
+  editando = false; pintar();
+}
+
+function calcular(p){
+  const prom = S.map(i => media([num(reg.notas[p+'n'+i]), num(reg.notas[p+'k'+i])]));
+  return {prom, total: media(prom)};
+}
+
+function tabla(id){
+  const p = AREAS[id].p, {prom, total} = calcular(p);
+  const celda = k => editando
+    ? `<input type="number" min="0" max="20" step="0.5" data-n="${k}" value="${esc(reg.notas[k])}">`
+    : `<b>${esc(reg.notas[k] ?? '–')}</b>`;
+  return `<div class="bloque">
+    <div class="titulo"><h3>${tx(p+'sub')}</h3><button data-ver="${id}">Ver</button></div>
+    <div class="scroll tabla-caja" data-tabla="${id}" hidden><table>
+      <tr><th>${tx(p+'sesiones')}</th>${S.map(i=>`<td colspan="3"><b>${tx(p+'t'+i)}</b></td>`).join('')}<td class="final">${tx(p+'x1')}</td></tr>
+      <tr><th></th>${S.map(i=>`<td colspan="3" class="cap">${tx(p+'c'+i)}</td>`).join('')}<td class="final">${tx(p+'x2')}</td></tr>
+      <tr><th>${tx(p+'logros')}</th>${S.map(i=>`<td>${tx(p+'n'+i)}</td><td>${tx(p+'k'+i)}</td><td class="prom">S${i}</td>`).join('')}<td class="final prom">Promedio General</td></tr>
+      <tr><th>${esc(actual.nombre)}</th>${S.map(i=>`<td>${celda(p+'n'+i)}</td><td>${celda(p+'k'+i)}</td><td class="prom">${ver(prom[i-1])}</td>`).join('')}<td class="final prom">${ver(total)}</td></tr>
+    </table></div>
+  </div>`;
+}
+
+function mostrar(){
+  document.querySelectorAll('[data-tabla]').forEach(d => d.hidden = d.dataset.tabla !== vista);
+  document.querySelectorAll('[data-ver]').forEach(b => {
+    b.disabled = b.dataset.ver === vista;
+    b.textContent = b.disabled ? 'Viendo' : 'Ver';
+  });
+  const a = AREAS[vista];
+  const {prom, total} = a ? calcular(a.p) : {prom:[], total:null};
+  const mejor = total === null ? null : prom.indexOf(Math.max(...prom.filter(x=>x!==null)))+1;
+  const final_ = media([calcular('').total, calcular('e_').total]);
+  $('resumen').innerHTML = `
+    <div>Promedio de ${a ? a.corto : '(pulsa Ver)'}<b>${ver(total)}</b></div>
+    <div>Mejor sesión de ${a ? a.corto : '(pulsa Ver)'}<b>${mejor ? 'S'+mejor : '–'}</b></div>
+    <div class="oro">🏆 Promedio General 🎉<b>${ver(final_)}</b></div>`;
+  $('graf').hidden = !a;
+  if (!a) return;
+  $('graf').innerHTML = `<h3>Nivel de logro por sesión: ${a.corto}</h3>
+    <div class="grafico">
+      ${total===null ? '' : `<div class="media" style="bottom:${total*5}%"></div>`}
+      ${prom.map((x,i)=>`<div class="col">${ver(x)}<i style="height:${(x||0)*5}%"></i><span>S${i+1}</span></div>`).join('')}
+    </div>
+    <small>La línea naranja punteada es el promedio del área.</small>`;
+}
+
+function pintar(){
+  const admin = yo.rol === 'admin';
+  $('main').innerHTML = `
+  ${admin ? `<div class="barra">
+    <select id="quien">${alumnos.map(a=>`<option value="${a.id}" ${a.id===actual.id?'selected':''}>${esc(a.nombre)}</option>`).join('')}</select>
+    ${editando ? `<select id="alcance"><option value="uno">Textos: solo este alumno</option><option value="todos">Textos: todos los alumnos</option></select>
+    <button id="guardar">Guardar cambios</button><button id="cancelar">Cancelar</button>` : `<button id="editar">✏️ Editar</button>`}
+  </div>` : ''}
+  <header class="amarillo" id="inicio">
+    ${tx('colegio','h1')}
+    <h2>${tx('saludo')} <b id="nombre" contenteditable="${editando}">${esc(actual.nombre)}</b></h2>
+    <p><b>${tx('competencia')}</b></p><p>${tx('tema')}</p><p>${tx('proposito')}</p>
+  </header>
+  <div id="tabla"></div>
+  ${tabla('c')}${tabla('e')}
+  <div class="cifras" id="resumen"></div>
+  <section id="graf"></section>`;
+  document.querySelectorAll('[data-ver]').forEach(b => b.onclick = () => { vista = b.dataset.ver; mostrar(); });
+  mostrar();
+
+  if (!admin) return;
+  $('quien').onchange = e => {
+    if (editando && !confirm('Hay cambios sin guardar. ¿Cambiar de alumno?')) return e.target.value = actual.id;
+    abrir(e.target.value);
+  };
+  if (editando) { $('guardar').onclick = guardar; $('cancelar').onclick = () => abrir(actual.id); }
+  else $('editar').onclick = () => { editando = true; pintar(); };
+}
+
+async function guardar(){
+  const notas = {...reg.notas}, textos = {...reg.textos}, comun = {...general};
+  for (const i of document.querySelectorAll('[data-n]')) {
+    if (!i.validity.valid) { i.focus(); return alert('Las notas van de 0 a 20 (se admite medio punto).'); }
+    notas[i.dataset.n] = num(i.value);
+  }
+  const todos = $('alcance').value === 'todos';
+  document.querySelectorAll('[data-tabla]').forEach(d => d.hidden = false);
+  document.querySelectorAll('[data-k]').forEach(el => {
+    const k = el.dataset.k, v = el.innerText.trim();
+    if (v === String(T(k)).trim()) return;
+    if (todos) { comun[k] = v; delete textos[k]; } else textos[k] = v;
+  });
+  $('guardar').disabled = true;
+  const nombre = $('nombre').innerText.trim() || actual.nombre;
+  const res = await Promise.all([
+    db.from('registros').update({notas, textos}).eq('id', actual.id),
+    db.from('plantilla').update({textos: comun}).eq('id', aula),
+    db.from('perfiles').update({nombre}).eq('id', actual.id)
+  ]);
+  const fallo = res.find(r => r.error);
+  if (fallo) { $('guardar').disabled = false; return alert('No se guardó: ' + fallo.error.message); }
+  general = comun; actual.nombre = nombre;
+  await abrir(actual.id);
+  alert('Cambios guardados');
+}
+
+iniciar();
+</script>
+</body>
+</html>
